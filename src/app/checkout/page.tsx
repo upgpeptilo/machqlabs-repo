@@ -16,7 +16,6 @@ const payLogo = (file: string) => `/images/payment/${encodeURIComponent(file)}`;
 
 const PAYMENT_METHODS: Option[] = [
   { name: "Cryptocurrency", logo: payLogo("Bitcoin.png") },
-  { name: "Bank Transfer", logo: payLogo("BankTransfer.png") },
 ];
 
 const BTC_WALLET_ADDRESS = "bc1q2ag6mkjeq368xl9x8ente9hp7g5ff792e0lrct";
