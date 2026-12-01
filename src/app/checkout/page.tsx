@@ -8,24 +8,22 @@ import { useCart, type CartItem } from "@/lib/cart";
 import { createClient } from "@/lib/supabase/client";
 import { formatAmount } from "@/lib/currency";
 import type { ProductVariant } from "@/lib/products";
+import {
+  parsePaymentMethods,
+  paymentLogoUrl,
+  PAYMENT_METHODS_SETTING_KEY,
+  type PaymentMethod,
+} from "@/lib/payment-methods";
 import { placeOrder } from "./actions";
 
 type Option = { name: string; logo?: string; emoji?: string };
 
-const payLogo = (file: string) => `/images/payment/${encodeURIComponent(file)}`;
-
-const PAYMENT_METHODS: Option[] = [
-  { name: "Cryptocurrency", logo: payLogo("Bitcoin.png") },
-];
-
-const BTC_WALLET_ADDRESS = "bc1q2ag6mkjeq368xl9x8ente9hp7g5ff792e0lrct";
-
-function BitcoinWallet() {
+function PaymentDetails({ method }: { method: PaymentMethod }) {
   const [copied, setCopied] = useState(false);
 
-  async function copyAddress() {
+  async function copyDetails() {
     try {
-      await navigator.clipboard.writeText(BTC_WALLET_ADDRESS);
+      await navigator.clipboard.writeText(method.details);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -33,24 +31,28 @@ function BitcoinWallet() {
     }
   }
 
+  if (!method.details && !method.instructions) return null;
+
   return (
     <div className="rounded-lg border border-[#1b6b80] bg-[#eef7f9] p-4">
-      <p className="text-sm font-semibold text-neutral-900">Bitcoin (BTC) Wallet Address</p>
-      <p className="mt-1 text-xs text-neutral-600">
-        Send your payment to this address. Use the Bitcoin network only.
-      </p>
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <code className="flex-1 break-all rounded border border-neutral-300 bg-white px-3 py-2 font-mono text-sm text-neutral-900 select-all">
-          {BTC_WALLET_ADDRESS}
-        </code>
-        <button
-          type="button"
-          onClick={copyAddress}
-          className="rounded bg-[#1b6b80] px-4 py-2 text-sm font-semibold text-white hover:bg-[#164f5f]"
-        >
-          {copied ? "Copied!" : "Copy"}
-        </button>
-      </div>
+      <p className="text-sm font-semibold text-neutral-900">Pay with {method.name}</p>
+      {method.instructions && (
+        <p className="mt-1 whitespace-pre-line text-xs text-neutral-600">{method.instructions}</p>
+      )}
+      {method.details && (
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <code className="flex-1 break-all rounded border border-neutral-300 bg-white px-3 py-2 font-mono text-sm text-neutral-900 select-all">
+            {method.details}
+          </code>
+          <button
+            type="button"
+            onClick={copyDetails}
+            className="rounded bg-[#1b6b80] px-4 py-2 text-sm font-semibold text-white hover:bg-[#164f5f]"
+          >
+            {copied ? "Copied!" : "Copy"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -138,6 +140,7 @@ function CheckoutContent() {
   const [loading, setLoading] = useState(!!buySlug);
   const [submitted, setSubmitted] = useState(false);
   const [payment, setPayment] = useState("");
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[] | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [orderNumber, setOrderNumber] = useState<number | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<{
@@ -149,6 +152,23 @@ function CheckoutContent() {
     items: CartItem[];
     total: number;
   } | null>(null);
+
+  // payment methods are managed from /admin/payments
+  useEffect(() => {
+    createClient()
+      .from("settings")
+      .select("value")
+      .eq("key", PAYMENT_METHODS_SETTING_KEY)
+      .maybeSingle()
+      .then(({ data }) => {
+        const enabled = parsePaymentMethods(data?.value).filter((m) => m.enabled);
+        setPaymentMethods(enabled);
+        if (enabled.length === 1) setPayment(enabled[0].name);
+      });
+  }, []);
+
+  const paymentOptions: Option[] = (paymentMethods ?? []).map((m) => ({ name: m.name, logo: paymentLogoUrl(m.logo) }));
+  const selectedMethod = paymentMethods?.find((m) => m.name === payment);
 
   useEffect(() => {
     if (!buySlug) return;
@@ -317,17 +337,25 @@ function CheckoutContent() {
           <label className="text-sm font-medium text-neutral-700" htmlFor="address">Shipping Address</label>
           <textarea id="address" name="address" required rows={3} className="mt-1.5 w-full rounded-lg border border-neutral-300 px-3 py-2.5 focus:border-[#1b6b80] focus:outline-none" />
         </div>
-        <OptionDropdown
-          label="Payment Method"
-          options={PAYMENT_METHODS}
-          value={payment}
-          onChange={setPayment}
-        />
-        {payment === "Cryptocurrency" && <BitcoinWallet />}
+        {paymentMethods === null ? (
+          <p className="text-sm text-neutral-500">Loading payment methods…</p>
+        ) : paymentMethods.length === 0 ? (
+          <p className="text-sm text-amber-700">
+            Online ordering is temporarily unavailable. Please contact us to place an order.
+          </p>
+        ) : (
+          <OptionDropdown
+            label="Payment Method"
+            options={paymentOptions}
+            value={payment}
+            onChange={setPayment}
+          />
+        )}
+        {selectedMethod && <PaymentDetails method={selectedMethod} />}
         <p className="text-xs text-neutral-500">We&apos;ll email you to confirm payment and shipping after you place your order.</p>
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || !payment}
           className="w-full rounded bg-[#6b3fd4] py-3 font-semibold text-white hover:bg-[#5c33bd] disabled:opacity-60"
         >
           {submitting ? "Placing Order…" : "Place Order"}
