@@ -9,6 +9,7 @@ const links = [
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products/new", label: "Add Product" },
   { href: "/admin/products", label: "All Products" },
+  { href: "/admin/payments", label: "Payment Methods" },
   { href: "/admin/settings", label: "Settings" },
 ];
 
@@ -16,6 +17,7 @@ function isActive(pathname: string, href: string) {
   if (href === "/admin") return pathname === "/admin";
   if (href === "/admin/orders") return pathname.startsWith("/admin/orders");
   if (href === "/admin/products/new") return pathname === "/admin/products/new";
+  if (href === "/admin/payments") return pathname.startsWith("/admin/payments");
   if (href === "/admin/settings") return pathname.startsWith("/admin/settings");
   return pathname === "/admin/products" || pathname.startsWith("/admin/products/") && !pathname.startsWith("/admin/products/new");
 }
