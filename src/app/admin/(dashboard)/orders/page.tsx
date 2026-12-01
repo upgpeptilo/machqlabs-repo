@@ -28,6 +28,11 @@ export default async function OrdersPage() {
               <span className="flex-1 text-sm text-neutral-700">
                 {order.name} · {order.email}
               </span>
+              {order.source && (
+                <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-600">
+                  {order.source}
+                </span>
+              )}
               <span className="text-sm font-semibold text-neutral-700">
                 {order.total}
               </span>
@@ -37,6 +42,7 @@ export default async function OrdersPage() {
             <div className="space-y-1 border-t border-neutral-100 p-4 pt-3 text-sm text-neutral-600">
               <p>Address: {order.address}</p>
               <p>Payment: {order.payment_method}</p>
+              <p>Came from: {order.source || "Not recorded"}</p>
               {order.phone && (
                 <p className="flex flex-wrap items-center gap-2">
                   <span>Phone: {order.phone}</span>
