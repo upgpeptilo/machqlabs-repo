@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { parsePaymentMethods, PAYMENT_METHODS_SETTING_KEY } from "@/lib/payment-methods";
 
 function slugify(title: string) {
   return title
@@ -161,6 +162,23 @@ export async function updateWhatsappNumber(formData: FormData) {
   // "layout" so the floating WhatsApp button (rendered from the root layout) picks up the change everywhere
   revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
+}
+
+export async function updatePaymentMethods(formData: FormData) {
+  // parse + re-serialize so only known methods and fields are ever stored
+  const methods = parsePaymentMethods(String(formData.get("paymentMethods") ?? ""));
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("settings")
+    .upsert(
+      { key: PAYMENT_METHODS_SETTING_KEY, value: JSON.stringify(methods), updated_at: new Date().toISOString() },
+      { onConflict: "key" }
+    );
+  if (error) throw error;
+
+  revalidatePath("/checkout");
+  revalidatePath("/admin/payments");
 }
 
 export async function signOut() {
