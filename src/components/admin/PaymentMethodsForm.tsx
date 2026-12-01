@@ -22,11 +22,6 @@ export default function PaymentMethodsForm({ initialMethods }: { initialMethods:
 
   function save() {
     setError("");
-    const missing = methods.find((m) => m.enabled && !m.details.trim());
-    if (missing) {
-      setError(`Add the payment details for ${missing.name}, or switch it off.`);
-      return;
-    }
     const formData = new FormData();
     formData.set("paymentMethods", JSON.stringify(methods));
     startTransition(async () => {
@@ -86,7 +81,7 @@ export default function PaymentMethodsForm({ initialMethods }: { initialMethods:
                 </div>
                 <div>
                   <label className="text-xs font-medium text-neutral-700" htmlFor={`${m.id}-details`}>
-                    Pay to (address, email, @handle, phone…)
+                    Pay to (optional — address, email, @handle, phone…)
                   </label>
                   <input
                     id={`${m.id}-details`}
