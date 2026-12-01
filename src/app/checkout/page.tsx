@@ -14,6 +14,7 @@ import {
   PAYMENT_METHODS_SETTING_KEY,
   type PaymentMethod,
 } from "@/lib/payment-methods";
+import { getOrderSource } from "@/lib/order-source";
 import { placeOrder } from "./actions";
 
 type Option = { name: string; logo?: string; emoji?: string };
@@ -212,6 +213,7 @@ function CheckoutContent() {
         phone,
         address: String(data.get("address")),
         paymentMethod: payment,
+        source: getOrderSource(),
         items,
         total: subtotal,
       });
