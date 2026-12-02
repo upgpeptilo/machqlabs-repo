@@ -22,6 +22,9 @@ export default function Footer() {
                 {link.label}
               </Link>
             ))}
+            <a href="https://www.machqlab.co.uk/blog" className="hover:text-white">
+              Research Blog (UK)
+            </a>
           </nav>
           <ul className="flex flex-col gap-2 text-sm text-white/70">
             {plannedLinks.map((label) => (
@@ -49,6 +52,13 @@ export default function Footer() {
 
         <div className="mt-10 space-y-1 border-t border-white/15 pt-6 text-xs leading-relaxed text-white/60">
           <p>MachQ Labs. UK based. Worldwide shipping. For research purposes.</p>
+          <p>
+            UK customers can also order from{" "}
+            <a href="https://www.machqlab.co.uk" className="underline hover:text-white">
+              MachQ Labs UK (machqlab.co.uk)
+            </a>
+            .
+          </p>
           <p>
             MachQLabs is the trading name of CLIENTMACH LTD, a company registered in England &amp; Wales under
             company number 15764475. Based in the United Kingdom, serving research customers worldwide.
