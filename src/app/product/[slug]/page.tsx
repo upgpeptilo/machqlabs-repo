@@ -5,6 +5,16 @@ import { getProduct, storageText, disclaimerText } from "@/lib/products";
 import ProductActions from "@/components/ProductActions";
 import Reviews from "@/components/Reviews";
 
+// Product slug → matching guide on the MachQ Labs UK blog (machqlab.co.uk/blog/...).
+// Add a line here when a new guide is published there.
+const researchGuides: Record<string, string> = {
+  "bpc-157-research-peptide": "bpc-157-uk-research-guide",
+  "tb500-research-peptide": "tb-500-uk-research-guide",
+  ghkcu: "ghk-cu-copper-peptide-guide",
+  glow: "glow-peptide-uk-guide",
+  "klow-research-peptide-blend": "klow-peptide-blend-guide",
+};
+
 export default async function ProductPage({
   params,
 }: {
@@ -42,6 +52,20 @@ export default async function ProductPage({
             <div className="mt-8 border-t border-neutral-200 pt-6">
               <h2 className="text-sm font-semibold text-neutral-900">Storage &amp; Handling</h2>
               <p className="mt-2 text-sm text-neutral-600">{storageText}</p>
+            </div>
+
+            <div className="mt-8 border-t border-neutral-200 pt-6">
+              <h2 className="text-sm font-semibold text-neutral-900">Research guide</h2>
+              <p className="mt-2 text-sm text-neutral-600">
+                {researchGuides[slug] ? "Want the background on this compound? " : "Looking for background on our compounds? "}
+                <a
+                  href={"https://www.machqlab.co.uk/blog" + (researchGuides[slug] ? "/" + researchGuides[slug] : "")}
+                  className="text-[#1b6b80] underline"
+                >
+                  {researchGuides[slug] ? "Read the full research guide on the MachQ Labs blog" : "Browse the MachQ Labs research blog"}
+                </a>
+                .
+              </p>
             </div>
 
             <p className="mt-6 text-xs text-neutral-500">
