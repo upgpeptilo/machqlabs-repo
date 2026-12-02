@@ -1,3 +1,4 @@
+import { formatAmount } from "@/lib/currency";
 import { createClient } from "@/lib/supabase/server";
 import StatusSelect from "@/components/admin/StatusSelect";
 import DeleteOrderButton from "@/components/admin/DeleteOrderButton";
@@ -34,7 +35,7 @@ export default async function OrdersPage() {
                 </span>
               )}
               <span className="text-sm font-semibold text-neutral-700">
-                {order.total}
+                {formatAmount(Number(order.total))}
               </span>
               <StatusSelect orderId={order.id} status={order.status} />
               <span className="text-xs text-neutral-400">{new Date(order.created_at).toLocaleString()}</span>
@@ -63,7 +64,7 @@ export default async function OrdersPage() {
                 {(order.items as OrderItem[]).map((item, idx) => (
                   <li key={idx}>
                     {item.title}
-                    {item.size ? ` (${item.size})` : ""} x{item.qty} — {item.price}
+                    {item.size ? ` (${item.size})` : ""} x{item.qty} — {formatAmount(Number(item.price))}
                   </li>
                 ))}
               </ul>
