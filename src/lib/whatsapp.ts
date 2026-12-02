@@ -1,6 +1,8 @@
 // Pure helpers for building wa.me links. No server-only imports here — this file is
 // safe to use from both client and server components.
 
+import { formatAmount } from "@/lib/currency";
+
 /** wa.me wants digits only (with the country code), no +, spaces, dashes or parens. */
 export function normalizeWhatsappNumber(raw: string): string {
   return raw.replace(/[^\d]/g, "");
@@ -33,10 +35,10 @@ export function buildOrderWhatsappMessage(order: {
     "",
     "Items:",
     ...order.items.map(
-      (item) => `- ${item.title}${item.size ? ` (${item.size})` : ""} x${item.qty} — ${item.price}`
+      (item) => `- ${item.title}${item.size ? ` (${item.size})` : ""} x${item.qty} — ${formatAmount(item.price)}`
     ),
     "",
-    `Total: ${order.total}`,
+    `Total: ${formatAmount(order.total)}`,
   ];
   return lines.join("\n");
 }
