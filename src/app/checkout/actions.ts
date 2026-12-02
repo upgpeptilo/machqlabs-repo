@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { CURRENCY } from "@/lib/currency";
 import type { CartItem } from "@/lib/cart";
 
 export async function placeOrder(order: {
@@ -20,7 +21,7 @@ export async function placeOrder(order: {
     phone: order.phone ?? "",
     address: order.address,
     payment_method: order.paymentMethod,
-    currency: "USD", // ponytail: column is NOT NULL and never shown; prices are stored in this base
+    currency: CURRENCY, // prices are stored in GBP
     items: order.items,
     total: order.total,
   };
