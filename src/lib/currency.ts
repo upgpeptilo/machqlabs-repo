@@ -1,4 +1,6 @@
-// Prices are shown as bare numbers (no symbol, no conversion).
+// Prices are stored and shown in British pounds (GBP).
+export const CURRENCY = "GBP";
+
 export function formatAmount(amount: number): string {
-  return amount.toFixed(2);
+  return `£${amount.toFixed(2)}`;
 }
